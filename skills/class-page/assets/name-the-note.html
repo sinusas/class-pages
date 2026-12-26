@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name the note</title>
+<style>
+  :root {
+    --paper: #f5f3fa; --card: #ffffff; --ink: #211a3a; --quiet: #5a5372; --line: #cfc8e0;
+    --main: #5b2bc4; --right: #0a6b3d; --wrong: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.5 "Trebuchet MS", Verdana, sans-serif; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 8px; }
+  .directions { margin: 0 0 20px; color: var(--quiet); }
+  .small { font-size: 16px; color: var(--quiet); }
+  button { font: inherit; font-weight: bold; padding: 13px 18px; border: 2px solid var(--main); border-radius: 12px; color: #fff; background: var(--main); cursor: pointer; }
+  button.plain { color: var(--main); background: var(--card); }
+  button:focus-visible, .card:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+  .feedback { padding: 16px 18px; margin: 16px 0; background: var(--card); border-left: 8px solid var(--line); border-radius: 8px; }
+  .feedback.right { border-color: var(--right); }
+  .feedback.wrong { border-color: var(--wrong); }
+  .feedback p { margin: 0 0 12px; }
+  [hidden] { display: none !important; }
+  main { max-width: 680px; margin: 0 auto; padding: 32px 20px 48px; }
+  .dots { display: flex; gap: 6px; margin: 0 0 12px; }
+  .dots span { flex: 1; height: 8px; border-radius: 4px; background: var(--line); }
+  .dots .done { background: var(--ink); }
+  .card { display: grid; place-items: center; align-content: center; gap: 12px; min-height: 210px; padding: 16px; text-align: center; background: var(--card);
+          border: 2px solid var(--line); border-radius: 14px; }
+  .card:focus { outline: none; }
+  .card svg { width: min(100%, 340px); height: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+  .choices { display: grid; gap: 10px; margin: 16px 0; }
+  .score { font-size: 56px; font-weight: bold; line-height: 1.1; margin: 0; }
+  .choices { grid-template-columns: repeat(7, 1fr); }
+  .choices button { padding: 16px 0; font-size: 22px; }
+  #where svg { display: block; width: min(100%, 420px); height: auto; margin: 0 0 14px; }
+  [aria-pressed="true"]::before { content: "✓ "; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Name the note</h1>
+  <p class="directions">Choose your clef. Then tap the letter for each note, or type it.</p>
+  <div class="row" id="clefs">
+    <button data-clef="treble">Treble clef</button>
+    <button data-clef="bass">Bass clef</button>
+  </div>
+
+  <section id="game">
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="card" id="card" tabindex="-1" role="img"></div>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" role="status" hidden>
+      <p id="reason"></p>
+      <div id="where" role="img"></div>
+      <button id="next" style="margin-right: 10px">Next</button><button class="plain" id="hear">Hear it</button>
+    </div>
+  </section>
+
+  <section id="finish" hidden>
+    <div class="card" id="result" tabindex="-1"><p class="score" id="score"></p><p id="message"></p></div>
+    <p><button id="again"></button></p>
+  </section>
+</main>
+
+<script>
+// ----- The activity: change it here -----
+const QUESTIONS = 10;
+const RANGE = { treble: ["C4", "G5"], bass: ["E2", "C4"] };       // lowest and highest note
+const HELP = {
+  treble: { lines: "E G B D F", spaces: "F A C E" },
+  bass: { lines: "G B D F A", spaces: "A C E G" },
+};
+
+// ----- Music drawing: whole notes on a staff (symbols from Noto Music, SIL Open Font License) -----
+const GLYPHS = {
+  treble: "M185 -245Q185 -197 212 -165Q238 -133 287 -133Q329 -133 356 -164Q382 -194 382 -236Q382 -272 357 -299Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472 -320Q511 -275 511 -205Q511 -188 507 -160Q503 -131 493 -91Q483 -51 478 -25Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96 184Q50 266 50 361Q50 451 91 530Q132 609 192 675Q253 741 314 801Q300 854 291 906Q282 958 282 1012Q282 1059 288 1100Q295 1142 307 1177Q320 1217 341 1252Q362 1288 386 1311Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524 1156Q534 1106 534 1049Q534 978 515 908Q496 837 460 775Q423 713 372 666L407 498Q422 500 432 501Q442 502 447 502Q508 502 556 468Q604 433 632 377Q661 321 661 254Q661 177 622 116Q582 54 503 25Q508 8 532 -117Q538 -147 541 -164Q544 -182 545 -195Q546 -208 546 -225Q546 -275 522 -314Q497 -354 456 -376Q414 -398 363 -398Q311 -398 271 -378Q231 -359 208 -324Q185 -290 185 -245ZM380 31Q400 31 420 35Q441 39 464 45L398 379Q371 373 347 354Q323 334 308 306Q294 279 294 248Q294 223 307 196Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 302 151Q271 176 254 212Q236 247 236 287Q236 330 254 370Q271 410 302 442Q334 474 374 490L345 641Q229 547 174 456Q120 366 120 277Q120 212 154 156Q188 100 247 66Q306 31 380 31ZM495 55Q593 97 593 227Q593 270 571 306Q549 341 512 362Q475 383 429 383ZM341 826Q364 838 390 870Q416 903 440 945Q464 987 479 1030Q494 1072 494 1106Q494 1142 483 1163Q472 1184 445 1184Q421 1184 398 1162Q376 1140 358 1104Q341 1067 331 1022Q321 977 321 930Q321 898 328 872Q334 846 341 826Z",
+  bass: "M50 123Q216 231 288 301Q336 348 373 408Q410 469 432 536Q453 603 453 669Q453 728 435 774Q417 819 383 845Q349 871 302 871Q284 871 264 867Q245 863 224 855Q181 839 158 814Q135 788 135 765Q135 756 143 752Q151 748 158 748Q168 748 183 752Q190 754 196 755Q203 756 210 756Q248 756 272 734Q296 711 296 674Q296 638 266 612Q236 586 195 586Q146 586 111 617Q76 648 76 697Q76 756 109 802Q142 848 198 874Q255 900 324 900Q400 900 460 867Q520 834 556 776Q591 719 591 646Q591 551 538 464Q511 419 476 379Q442 339 389 298Q336 256 256 208Q176 160 57 101ZM648 496Q632 511 632 534Q632 557 648 573Q664 589 687 589Q710 589 726 573Q742 557 742 534Q742 511 726 496Q710 480 687 480Q664 480 648 496ZM648 716Q632 731 632 754Q632 777 648 793Q664 809 687 809Q710 809 726 793Q742 777 742 754Q742 731 726 716Q710 700 687 700Q664 700 648 716Z",
+  sharp: "M97 -59 50 -71V32L97 46V189L50 177V277L97 290V486H128V298L195 314V509H226V322L275 333V234L226 220V77L275 89V-14L226 -26V-214H195V-34L128 -52V-247H97ZM128 54 195 70V214L128 197Z",
+  flat: "M50 615H81V225Q118 262 165 262Q197 262 223 240Q249 219 249 178Q249 146 230 119Q211 92 179 65L110 6Q91 -10 76 -26Q61 -41 50 -55ZM81 12Q107 40 125 64Q143 87 153 105Q164 124 170 140Q175 156 175 170Q175 198 162 210Q149 223 134 223Q118 223 102 212Q87 200 81 180Z",
+  whole: "M50 135Q50 172 77 200Q104 228 150 244Q197 260 254 260Q310 260 358 244Q406 229 435 201Q464 173 464 135Q464 96 436 68Q408 39 362 24Q315 8 259 8Q203 8 156 23Q108 38 79 66Q50 95 50 135ZM280 28Q314 28 326 53Q339 78 339 112Q339 147 324 176Q310 205 286 222Q262 240 232 240Q198 240 186 215Q175 190 175 156Q175 122 189 93Q203 64 226 46Q250 28 280 28Z",
+};
+const LETTERS = "CDEFGAB";
+const BOTTOM_LINE = { treble: 30, bass: 18 };   // E4 and G2, counted as octave * 7 + letter
+
+function staff(clef, notes) {                   // notes: [{ letter: "C", octave: 4, accidental: "sharp" }]
+  const y = pos => 130 - pos * 10;              // pos 0 = bottom line, 1 = the space above it, 8 = top line
+  const draw = (name, x, at) => `<path transform="translate(${x} ${at}) scale(.08 -.08)" d="${GLYPHS[name]}"/>`;
+  const width = 130 + notes.length * 90;
+  let art = "";
+  for (let line = 0; line < 5; line++) art += `<path d="M0 ${y(line * 2)}H${width}" stroke="currentColor" stroke-width="1.6"/>`;
+  art += draw(clef, 4, 130);
+  notes.forEach((note, i) => {
+    const pos = note.octave * 7 + LETTERS.indexOf(note.letter) - BOTTOM_LINE[clef], x = 115 + i * 90;
+    for (let line = -2; line >= pos; line -= 2) art += `<path d="M${x - 3} ${y(line)}h40" stroke="currentColor" stroke-width="2"/>`;
+    for (let line = 10; line <= pos; line += 2) art += `<path d="M${x - 3} ${y(line)}h40" stroke="currentColor" stroke-width="2"/>`;
+    if (note.accidental) art += draw(note.accidental, x - 28, y(pos) + 10.5);
+    art += draw("whole", x - 3, y(pos) + 10.7);
+  });
+  return `<svg viewBox="0 0 ${width} 180" fill="currentColor" aria-hidden="true">${art}</svg>`;
+}
+
+// ----- Sound: made by the browser, nothing to download. Browsers allow it only after a click. -----
+const HALF_STEPS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midi = n => 12 * (n.octave + 1) + HALF_STEPS[n.letter] + ({ sharp: 1, flat: -1 }[n.accidental] || 0);
+let audio;
+function playNote(number, delay = 0, length = 1.1) {
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  const start = audio.currentTime + 0.05 + delay, volume = audio.createGain(), pitch = 440 * 2 ** ((number - 69) / 12);
+  volume.connect(audio.destination);
+  volume.gain.setValueAtTime(0, start);
+  volume.gain.linearRampToValueAtTime(0.35, start + 0.01);
+  volume.gain.exponentialRampToValueAtTime(0.001, start + length);
+  [[1, 1], [2, 0.3], [3, 0.12]].forEach(([multiple, amount]) => {
+    const tone = audio.createOscillator(), level = audio.createGain();
+    tone.type = "triangle"; tone.frequency.value = pitch * multiple; level.gain.value = amount;
+    tone.connect(level).connect(volume); tone.start(start); tone.stop(start + length);
+  });
+}
+
+// ----- How the practice works -----
+const $ = id => document.getElementById(id);
+let round, at, missed;
+
+function shuffle(list) {
+  const copy = [...list];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function start(items) {
+  round = shuffle(items); at = 0; missed = [];
+  $("finish").hidden = true; $("game").hidden = false;
+  show();
+}
+
+function show() {
+  $("dots").innerHTML = round.map((_, i) => `<span class="${i < at ? "done" : ""}"></span>`).join("");
+  $("feedback").hidden = true; $("choices").hidden = false;
+  ask(round[at]);
+}
+
+function choose(choice) {
+  const item = round[at], right = choice === item.answer;
+  if (!right) missed.push(item);
+  $("feedback").className = "feedback " + (right ? "right" : "wrong");
+  $("reason").textContent = (right ? "✓ Yes! " : "✗ Not quite. ") + explain(item);
+  $("choices").hidden = true; $("feedback").hidden = false;
+  $("next").textContent = at + 1 < round.length ? "Next" : "See how you did";
+  $("next").focus();
+}
+
+$("next").onclick = () => {
+  at += 1;
+  if (at < round.length) { show(); $("card").focus(); return; }
+  $("game").hidden = true; $("finish").hidden = false;
+  $("score").textContent = `${round.length - missed.length} of ${round.length}`;
+  $("message").textContent = missed.length ? "Try the ones you missed." : "You got every one!";
+  $("again").textContent = missed.length ? `Practice the ${missed.length} I missed` : "New round";
+  $("result").focus();
+};
+$("again").onclick = () => start(missed.length ? missed : newRound());
+
+// ----- This activity's questions -----
+const ORDINALS = ["bottom", "second", "third", "fourth", "top"];
+let clef = "treble";
+
+function newRound() {
+  const number = name => Number(name[1]) * 7 + LETTERS.indexOf(name[0]);
+  const [low, high] = RANGE[clef].map(number), notes = [];
+  for (let n = low; n <= high; n++) notes.push({ letter: LETTERS[n % 7], octave: Math.floor(n / 7), clef, answer: LETTERS[n % 7], pos: n - BOTTOM_LINE[clef] });
+  return shuffle(notes).slice(0, QUESTIONS);
+}
+
+function place(item) {
+  const { pos } = item;
+  if (pos < 0 || pos > 8) {
+    const ledger = pos % 2 === 0, side = pos < 0 ? "below" : "above";
+    if (!ledger && (pos === -1 || pos === 9)) return `just ${side} the staff`;
+    return ledger ? `on a ledger line ${side} the staff` : `past a ledger line ${side} the staff`;
+  }
+  return pos % 2 ? `in the ${["bottom", "second", "third", "top"][(pos - 1) / 2]} space` : `on the ${ORDINALS[pos / 2]} line`;
+}
+
+function ask(item) {
+  $("card").innerHTML = staff(item.clef, [item]);
+  $("card").setAttribute("aria-label", `A note ${place(item)}, in ${item.clef} clef`);
+}
+
+function explain(item) {
+  const help = HELP[item.clef], inside = item.pos >= 0 && item.pos <= 8, where = place(item);
+  const tip = !inside ? `Count by step from the ${item.pos < 0 ? "bottom" : "top"} line, which is ${item.pos < 0 ? help.lines[0] : help.lines.at(-1)}.`
+    : item.pos % 2 ? `The spaces, from the bottom: ${help.spaces}.` : `The lines, from the bottom: ${help.lines}.`;
+  $("where").innerHTML = keyboard(item);
+  $("where").setAttribute("aria-label", `A keyboard with this ${item.answer} marked`);
+  return `This is ${item.answer}, ${where}. ${tip} ${ukulele(item)}`;
+}
+
+// Where the note is on a keyboard: two octaves, with a dot on the key
+function keyboard(item) {
+  const first = item.clef === "treble" ? 28 : 14, key = item.octave * 7 + LETTERS.indexOf(item.letter) - first;    // C4 or C2
+  let art = "";
+  for (let k = 0; k < 15; k++) art += `<rect x="${1 + k * 28}" y="1" width="28" height="104" fill="#fff" stroke="#211a3a" stroke-width="2"/>`;
+  for (let k = 0; k < 14; k++) if (!"EB".includes(LETTERS[k % 7])) art += `<rect x="${20.5 + k * 28}" y="1" width="17" height="64" fill="#211a3a"/>`;
+  const middle = item.clef === "treble" ? 0 : 14;
+  art += `<circle cx="${15 + key * 28}" cy="85" r="10" fill="#5b2bc4"/>`;
+  art += `<text x="${middle ? 420 : 1}" y="124" text-anchor="${middle ? "end" : "start"}" font-size="16" fill="#5a5372">${middle ? "middle C ↑" : "↑ middle C"}</text>`;
+  return `<svg viewBox="0 0 422 130">${art}</svg>`;
+}
+
+// Where it is on a ukulele (G C E A), on the lowest fret. Bass clef notes are below a ukulele's range.
+function ukulele(item) {
+  if (item.clef !== "treble") return "";
+  const [string, open] = [["A", 69], ["E", 64], ["C", 60]].find(([, open]) => midi(item) >= open), fret = midi(item) - open;
+  return fret ? `On ukulele: ${string} string, fret ${fret}.` : `On ukulele: the open ${string} string.`;
+}
+
+for (const letter of "ABCDEFG") {
+  const button = document.createElement("button");
+  button.textContent = letter;
+  button.onclick = () => { playNote(midi(round[at])); choose(letter); };
+  $("choices").append(button);
+}
+document.addEventListener("keydown", event => {
+  const index = "ABCDEFG".indexOf(event.key.toUpperCase());
+  if (index >= 0 && !event.ctrlKey && !event.metaKey && !event.altKey && !$("choices").hidden && !$("game").hidden) $("choices").children[index].click();
+});
+$("hear").onclick = () => playNote(midi(round[at]));
+
+function setClef(name) {
+  clef = name;
+  for (const button of $("clefs").children) {
+    button.setAttribute("aria-pressed", button.dataset.clef === name);
+    button.className = button.dataset.clef === name ? "" : "plain";
+  }
+  start(newRound());
+}
+for (const button of $("clefs").children) button.onclick = () => setClef(button.dataset.clef);
+setClef("treble");
+</script>
+</body>
+</html>

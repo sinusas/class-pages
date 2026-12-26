@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make your own music class pages</title>
+  <meta name="description" content="A guide for music teachers: make interactive pages with Claude, put them online with GitHub Pages, and post them in Google Classroom.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Make your own music class pages</h1>
+  <p class="intro">Describe an activity to Claude, and it builds a web page your students can play with: sound,
+    notation and all. GitHub puts the page
+    online for free, and you post the link in Google Classroom. You don't write any code.</p>
+
+  <nav class="route" aria-label="Steps">
+    <a class="claude" href="#claude"><span class="circle">1</span><span>Claude account</span><small>once</small></a>
+    <a class="github" href="#github"><span class="circle">2</span><span>GitHub account</span><small>once</small></a>
+    <a class="claude" href="#skills"><span class="circle">3</span><span>Add two skills</span><small>once</small></a>
+    <a class="claude" href="#make"><span class="circle">4</span><span>Make a page</span><small>each time</small></a>
+    <a class="class" href="#post"><span class="circle">5</span><span>Post it</span><small>each time</small></a>
+  </nav>
+
+  <p><b>Try what you can make:</b></p>
+  <ul>
+    <li>Middle school performance: <a href="examples/name-the-note.html">Name the note</a> and
+      <a href="examples/performance-review-cards.html">review cards for rhythm and ukulele</a></li>
+    <li>Music theory: <a href="examples/hear-the-interval.html">Hear the interval</a> and
+      <a href="examples/music-theory-review-cards.html">review cards for keys and intervals</a></li>
+    <li>Music production: <a href="examples/build-the-beat.html">Build the beat</a></li>
+  </ul>
+</header>
+
+<main>
+
+  <section class="step claude" id="claude">
+    <div class="circle">1</div>
+    <div>
+      <h2>Get your free Claude account</h2>
+      <p>Claude for Teachers is free for US K–12 teachers through July 30, 2028. It includes the paid features, and
+        Claude Code for later.</p>
+      <ol>
+        <li>Have ready your <b>school email</b> and a photo or PDF that shows your job, like your <b>school ID</b> or
+          <b>teaching license</b>.</li>
+        <li>Go to <a href="https://claude.ai/teachers" target="_blank" rel="noopener">claude.ai/teachers</a> and sign up with your school email.</li>
+        <li>Click <b>Get started</b> and follow the steps to show you're a teacher.</li>
+        <li>Wait for approval. Most take less than a day; busy times can take up to 3 days. Do step 2 while you wait.</li>
+      </ol>
+      <div class="box">
+        <p><b>Already pay for Claude on your school email?</b> Getting verified ends that plan, and the account can't go back to a
+          personal one. A separate account on your personal email isn't affected.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="step github" id="github">
+    <div class="circle">2</div>
+    <div>
+      <h2>Get a GitHub account and a place for your pages</h2>
+      <ol>
+        <li>Sign up at <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a>. The free plan is all you
+          need. Use an email you'll keep, even if you change schools.</li>
+        <li><b>Choose your username with care:</b> students will see it in your web address. Something like <code>ms-rivera</code> works well.</li>
+      </ol>
+      <div class="box username">
+        <label for="username">Your GitHub username</label>
+        <input id="username" type="text" placeholder="username" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <small>Type it here and it fills in the rest of this guide. It stays in your browser.</small>
+      </div>
+      <p>Now make a <b>repository</b>, the folder on GitHub that holds your pages:</p>
+      <ol>
+        <li>Go to <a href="https://github.com/new" target="_blank" rel="noopener">github.com/new</a>.</li>
+        <li>Name it exactly <code><span class="user">username</span>.github.io</code>. With that name, GitHub turns it into a website.</li>
+        <li>Choose <b>Public</b>, turn on <b>Add README</b>, and click <b>Create repository</b>.</li>
+        <li>Wait a few minutes, then open <code>https://<span class="user">username</span>.github.io</code>. A nearly empty page
+          with your repository's name means it works.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="step claude" id="skills">
+    <div class="circle">3</div>
+    <div>
+      <h2>Give Claude two skills</h2>
+      <p>A skill is a set of directions Claude follows whenever the job comes up, so you don't have to explain it every time.
+        Download both, and <b>leave them zipped</b>:</p>
+      <p>
+        <a class="button" href="class-page.zip" download>class-page.zip</a>
+        <a class="button" href="review-cards.zip" download>review-cards.zip</a>
+      </p>
+      <ul>
+        <li><b>class-page</b> makes an interactive page that can play sounds and draw notes. It works on phones and Chromebooks, and tells students why an answer is right.</li>
+        <li><b>review-cards</b> makes two-sided Leitner box cards, 9 to a sheet, in the size that fits our boxes. It can draw notes, rhythms and ukulele chords on them.</li>
+      </ul>
+      <p>Then, in <a href="https://claude.ai" target="_blank" rel="noopener">Claude</a>:</p>
+      <ol>
+        <li>Click <b>Plugins</b> in the sidebar, then <b>Add</b>, then <b>Upload plugin</b>.</li>
+        <li>Choose one zip file. Do the same with the other.</li>
+      </ol>
+      <p>If your sidebar says <b>Customize</b> instead: <b>Customize</b>, <b>Skills</b>, <b>+</b>, <b>Create skill</b>, <b>Upload a skill</b>.</p>
+    </div>
+  </section>
+
+  <section class="step claude" id="make">
+    <div class="circle">4</div>
+    <div>
+      <h2>Make a page</h2>
+      <p>Start a new chat. Say who it's for, what they should learn, and what they'll do. Attach your slides or notes if you have them.</p>
+      <div class="prompt"><p>Make a class page for my 7th grade performance class to practice dynamics. They hear a short
+        melody played two ways, choose the marking that matches (<i>p</i>, <i>f</i>, crescendo, decrescendo), and find out why.</p></div>
+      <p>For your other classes, you could start with:</p>
+      <div class="prompt"><p>Make a class page for my high school music theory class. They hear a triad, decide if it's major,
+        minor, diminished or augmented, then see it on the staff.</p></div>
+      <div class="prompt"><p>Make a class page for my high school music production class. They move the sliders on a low cut,
+        a low shelf and a high shelf, hear how each one changes a drum loop, then try to match a mystery EQ setting.</p></div>
+      <p>Try the page right there in Claude, and ask for changes the way you'd ask a person:</p>
+      <div class="prompt"><p>Make the melodies slower, and add two that are harder to tell apart.</p></div>
+      <p>When you like it, <b>check every answer, note and sound yourself</b>, because Claude can be wrong. Then click <b>Download</b>. You'll have one file, like
+        <code>dynamics.html</code>.</p>
+    </div>
+  </section>
+
+  <section class="step class" id="post">
+    <div class="circle">5</div>
+    <div>
+      <h2>Put it online and post it</h2>
+      <ol>
+        <li>Open <a class="repo" href="https://github.com" target="_blank" rel="noopener">your repository on GitHub</a>.</li>
+        <li>Click <b>Add file</b>, then <b>Upload files</b>. Drag in the file and click <b>Commit changes</b>.</li>
+        <li>Wait a minute or two (sometimes up to 10). Your page is at your address plus the file's name:<br>
+          <code>https://<span class="user">username</span>.github.io/dynamics.html</code></li>
+        <li>Open the link in a private window, and on a student device if you can, to be sure it isn't blocked.</li>
+        <li>In Google Classroom: <b>Classwork</b>, <b>Create</b>, <b>Material</b> or <b>Assignment</b>, then <b>Link</b>. Paste the address.</li>
+      </ol>
+      <p><b>To change a page later,</b> upload the new file with the same name. The link in Classroom keeps working.</p>
+      <div class="box stop">
+        <h3>Anyone can see these pages</h3>
+        <ul>
+          <li><b>No student names, photos or grades</b> on a page. Keep them out of your Claude chats too, unless the
+            district has said it's OK.</li>
+          <li><b>Pages don't send you answers.</b> For a record, students turn in a screenshot, or answer a question in Classroom.</li>
+          <li><b>No recordings, lyrics or sheet music you don't have the rights to share.</b> Folk songs, old classical pieces
+            and your own work are fine.</li>
+          <li><b>Use pages for practice, not graded quizzes.</b> A curious student can find the answers in the page's code.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="plain" id="cards">
+    <h2>Make review cards</h2>
+    <div class="prompt"><p>Make 18 review cards on key signatures and triads for my music theory class's Leitner boxes. Put the notation on the fronts. Show me the list before you build the file.</p></div>
+    <div class="prompt"><p>Make 9 review cards for my 7th grade performance class: count these rhythms. Use quarter notes, eighth notes,
+      half notes and quarter rests in 4/4. Put the counting on the backs.</p></div>
+    <p>Cards print 9 to a sheet, so ask for 9, 18 or 27. These don't go on GitHub; you just print them:</p>
+    <ol>
+      <li>Download the file Claude makes and open it in <b>Chrome</b>. Click <b>Print</b>.</li>
+      <li>Turn on <b>two-sided</b> and choose <b>flip on short edge</b>.</li>
+      <li>Print one sheet and check that the backs match the fronts. Then print the rest and cut along the lines.</li>
+    </ol>
+  </section>
+
+  <section class="plain" id="code">
+    <h2>Later: let Claude Code do the uploading</h2>
+    <p>Once you've posted a few pages by hand, try <b>Claude Code</b>. It comes with your account. It works with files on your
+      computer, so it can make a page and put it on GitHub for you. Get the desktop app at
+      <a href="https://claude.com/download" target="_blank" rel="noopener">claude.com/download</a>, sign in, open the <b>Code</b> tab, choose an empty folder, and say:</p>
+    <div class="prompt"><p>I'm a teacher and I don't write code. My class pages are in the GitHub repository
+      <span class="user">username</span>/<span class="user">username</span>.github.io. Help me sign in to GitHub and copy it here.
+      Then help me make a new page, show it to me, and put it online only after I say yes.</p></div>
+    <p>The first time takes some setup, and a school computer may not let you install the app.</p>
+  </section>
+
+  <section class="plain" id="help">
+    <h2>If something goes wrong</h2>
+    <details><summary>Claude won't let me sign up with my school email</summary>
+      <p>The district may have set up Claude for everyone. Try signing in with your district login, or ask the tech department.</p></details>
+    <details><summary>My page says 404</summary>
+      <p>Wait 10 minutes and reload. Then check that the address matches the file's name exactly, including capital letters and <code>.html</code>.</p></details>
+    <details><summary>My whole site says 404</summary>
+      <p>The repository's name must be your username plus <code>.github.io</code>, and it must be Public. Then open its <b>Settings</b>, then
+        <b>Pages</b>: the source should be <b>Deploy from a branch</b>, with the branch <b>main</b> and the folder <b>/ (root)</b>.</p></details>
+    <details><summary>I changed my page but still see the old one</summary>
+      <p>Give it a few minutes, then reload with <b>⌘ Shift R</b> (Mac) or <b>Ctrl Shift R</b> (Windows, Chromebook).</p></details>
+    <details><summary>There's no sound</summary>
+      <p>Click something on the page first: browsers stay silent until you do. Then check the volume, the headphones, and the
+        silent switch on an iPhone.</p></details>
+    <details><summary>Claude won't take the skill's zip file</summary>
+      <p>Safari sometimes unzips downloads by itself. Download it again in Chrome. If Claude says skills are off, go to
+        <b>Settings</b>, then <b>Capabilities</b>, and turn on code execution (it may be called <b>Create and edit files</b>).</p></details>
+    <details><summary>Claude didn't use the skill</summary>
+      <p>Name it: “Use the class-page skill.”</p></details>
+    <details><summary>Can I make my own skill?</summary>
+      <p>Yes. When a chat goes well, say “Turn what we just did into a skill I can use again.”</p></details>
+  </section>
+
+</main>
+
+<script>
+  // The username, typed once, fills in every address. Saved only in this browser.
+  const input = document.getElementById('username');
+  function fill() {
+    const name = input.value.trim().replace(/^@/, '').toLowerCase();
+    document.querySelectorAll('.user').forEach(spot => spot.textContent = name || 'username');
+    document.querySelectorAll('.repo').forEach(link =>
+      link.href = /^[a-z0-9-]+$/.test(name) ? `https://github.com/${name}/${name}.github.io` : 'https://github.com');
+    try { localStorage.setItem('class-pages-username', name); } catch {}
+  }
+  try { input.value = localStorage.getItem('class-pages-username') || ''; } catch {}
+  input.addEventListener('input', fill);
+  fill();
+
+  document.querySelectorAll('.prompt').forEach(box => {
+    const button = document.createElement('button');
+    button.textContent = 'Copy';
+    button.onclick = async () => {
+      await navigator.clipboard.writeText(box.querySelector('p').textContent.replace(/\s+/g, ' ').trim());
+      button.textContent = 'Copied';
+      setTimeout(() => button.textContent = 'Copy', 2000);
+    };
+    box.append(button);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+@font-face { font-family: Lexend; src: url(fonts/lexend.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --background: #ffffff;
+  --text:       #111418;
+  --quiet-text: #56606c;
+  --line:       #dde1e6;
+  --panel:      #f4f6f8;
+  --claude:     #c2410c;   /* steps in Claude */
+  --github:     #0a5cff;   /* steps on GitHub */
+  --class:      #007a45;   /* steps in Google Classroom */
+  --warning:    #d3211a;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--text); font: 17px/1.6 Lexend, sans-serif; }
+header, main { max-width: 860px; margin: auto; padding: 0 24px; }
+main { padding-bottom: 80px; }
+
+h1 { font-size: 46px; font-weight: 800; line-height: 1.1; margin: 48px 0 12px; text-wrap: balance; }
+h2 { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 4px 0 10px; }
+h3 { font-size: 17px; font-weight: 700; margin: 0 0 4px; }
+p, ul, ol { margin: 0 0 14px; }
+ul, ol { padding-left: 24px; }
+li { margin: 6px 0; }
+a { color: var(--github); }
+code { font: 0.9em Menlo, Consolas, monospace; background: var(--panel); border: 1px solid var(--line); border-radius: 4px;
+       padding: 1px 5px; overflow-wrap: anywhere; }
+.intro { font-size: 19px; color: var(--quiet-text); max-width: 700px; }
+
+/* The route at the top: five stops on a line */
+.route { display: flex; position: relative; margin: 36px 0; }
+.route::before { content: ""; position: absolute; left: 10%; right: 10%; top: 24px; height: 8px; background: var(--line); }
+.route a { flex: 1; position: relative; text-align: center; color: var(--text); text-decoration: none; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.route small { display: block; font-weight: 400; font-size: 13px; color: var(--quiet-text); }
+.circle { display: grid; place-items: center; flex: none; width: 56px; height: 56px; border: 7px solid; border-radius: 50%;
+          background: var(--background); font-size: 19px; font-weight: 800; }
+.circle b { color: var(--text); }
+.route .circle { margin: 0 auto 8px; }
+.route a:hover { text-decoration: underline; }
+.claude .circle { border-color: var(--claude); }
+.github .circle { border-color: var(--github); }
+.class .circle { border-color: var(--class); }
+
+/* A step: its circle on the left, the directions on the right */
+.step { display: flex; gap: 20px; padding: 32px 0 18px; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.step > div:last-child { flex: 1; min-width: 0; }
+.plain { padding: 32px 0 18px; border-top: 1px solid var(--line); }
+
+.box { background: var(--panel); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
+.box > :last-child { margin-bottom: 0; }
+.box.stop { border: 2px solid var(--warning); background: var(--background); }
+
+.username { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.username label { font-weight: 700; }
+.username input { font: 17px Menlo, Consolas, monospace; padding: 8px 12px; border: 2px solid var(--github); border-radius: 8px; width: 240px; max-width: 100%; }
+.username small { flex-basis: 100%; color: var(--quiet-text); font-size: 14px; }
+
+.button { display: inline-block; padding: 9px 20px; margin: 0 8px 10px 0; border-radius: 99px; background: var(--text); color: #fff; font-weight: 600; text-decoration: none; }
+.button:hover { background: var(--github); }
+
+/* Something to paste into Claude */
+.prompt { position: relative; border-left: 5px solid var(--claude); background: var(--panel); border-radius: 0 10px 10px 0; padding: 14px 92px 14px 18px; margin: 0 0 16px; }
+.prompt p { margin: 0; }
+.prompt button { position: absolute; top: 12px; right: 12px; font: 600 14px Lexend, sans-serif; padding: 5px 14px; border: 1px solid var(--quiet-text); border-radius: 7px; background: #fff; color: var(--text); cursor: pointer; }
+.prompt button:hover { border-color: var(--claude); color: var(--claude); }
+
+details { border-bottom: 1px solid var(--line); padding: 10px 0; }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 8px 0 4px; }
+:focus-visible { outline: 3px solid var(--github); outline-offset: 2px; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 34px; margin-top: 32px; }
+  .route { flex-direction: column; gap: 14px; }
+  .route::before { left: 24px; right: auto; top: 24px; bottom: 24px; width: 8px; height: auto; }
+  .route a { display: grid; grid-template-columns: 56px 1fr; column-gap: 14px; align-items: center; text-align: left; }
+  .route .circle { margin: 0; grid-row: span 2; }
+  .route small { align-self: start; }
+  .route a > span:nth-child(2) { align-self: end; }
+  .step { flex-direction: column; gap: 10px; }
+  .prompt { padding: 14px 16px 60px; }
+  .prompt button { top: auto; bottom: 14px; right: auto; left: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

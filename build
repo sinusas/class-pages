@@ -1,0 +1,11 @@
+#!/bin/sh
+# Rebuilds what visitors download or open, from skills/ and the card files in examples/. Run after changing a skill.
+set -e
+cd "$(dirname "$0")"
+cp skills/class-page/assets/*.html examples/
+for set in music-theory performance; do
+  python3 skills/review-cards/scripts/build_cards.py examples/$set-cards/cards.md -o examples/$set-review-cards.html
+done
+rm -f review-cards.zip class-page.zip
+(cd skills && zip -qrX ../review-cards.zip review-cards -x '*/__pycache__/*' && zip -qrX ../class-page.zip class-page)
+unzip -l review-cards.zip; unzip -l class-page.zip

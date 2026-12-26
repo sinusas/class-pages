@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build the beat</title>
+<style>
+  :root {
+    --paper: #f5f3fa; --card: #ffffff; --ink: #211a3a; --quiet: #5a5372; --line: #cfc8e0;
+    --main: #5b2bc4; --right: #0a6b3d; --wrong: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 19px/1.5 "Trebuchet MS", Verdana, sans-serif; }
+  h1 { font-size: 36px; line-height: 1.15; margin: 0 0 8px; }
+  .directions { margin: 0 0 20px; color: var(--quiet); }
+  .small { font-size: 16px; color: var(--quiet); }
+  button { font: inherit; font-weight: bold; padding: 13px 18px; border: 2px solid var(--main); border-radius: 12px; color: #fff; background: var(--main); cursor: pointer; }
+  button.plain { color: var(--main); background: var(--card); }
+  button:focus-visible, .card:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+  .feedback { padding: 16px 18px; margin: 16px 0; background: var(--card); border-left: 8px solid var(--line); border-radius: 8px; }
+  .feedback.right { border-color: var(--right); }
+  .feedback.wrong { border-color: var(--wrong); }
+  .feedback p { margin: 0 0 12px; }
+  [hidden] { display: none !important; }
+  main { max-width: 940px; margin: 0 auto; padding: 32px 20px 48px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 16px; }
+  h2 { font-size: 24px; margin: 0 0 4px; }
+  .grid { background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 16px; margin: 16px 0; }
+  .track, .count { display: grid; grid-template-columns: 84px repeat(16, 1fr); gap: 5px; align-items: center; margin-bottom: 8px; }
+  .track b { font-size: 17px; }
+  .count { margin: 0 0 4px; color: var(--quiet); font-size: 15px; text-align: center; }
+  .step { height: 48px; padding: 0; border: 2px solid var(--line); border-radius: 8px; background: var(--paper); }
+  .step.beat { background: #e3dcf3; }
+  .step[aria-pressed="true"] { background: var(--main); border-color: var(--main); }
+  .step[aria-pressed="true"]::after { content: ""; display: block; width: 12px; height: 12px; margin: auto; border-radius: 50%; background: #fff; }
+  .step.now { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink); }
+  input { accent-color: var(--main); }
+  @media (max-width: 700px) {       /* phones: two rows of 8 steps */
+    .count { display: none; }
+    .track { grid-template-columns: repeat(8, 1fr); margin-bottom: 16px; }
+    .track b { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Build the beat</h1>
+  <p class="directions">Put on headphones. Listen to the mystery beat, then build it on the grid. One bar is 16 steps; the darker steps are beats 1, 2, 3 and 4.</p>
+
+  <h2 id="title"></h2>
+  <div class="row">
+    <button id="target">▶ Mystery beat</button>
+    <button id="mine">▶ My beat</button>
+    <button class="plain" id="stop">■ Stop</button>
+    <label class="small">Tempo <input type="range" id="tempo" min="60" max="160"> <span id="bpm"></span> BPM</label>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="row">
+    <button id="check">Check my beat</button>
+    <button class="plain" id="hint">Describe it in words</button>
+    <button class="plain" id="clear">Clear</button>
+  </div>
+  <div class="feedback" id="feedback" role="status" hidden><p id="reason"></p><button id="next" hidden>Next beat</button></div>
+</main>
+
+<script>
+// ----- The activity: change the beats here. x = hit, . = rest, 16 steps in a bar -----
+const BEATS = [
+  { title: "Beat 1: Four on the floor", bpm: 122,
+    hat:   "..x...x...x...x.", snare: "....x.......x...", kick:  "x...x...x...x...",
+    words: "The kick is on every beat. The snare is on beats 2 and 4. The hi-hat is halfway between the beats.",
+    why: "The steady kick keeps dancers moving, and the hi-hat between beats makes it bounce. House and disco are built on this." },
+  { title: "Beat 2: The backbeat", bpm: 92,
+    hat:   "x.x.x.x.x.x.x.x.", snare: "....x.......x...", kick:  "x.......x.x.....",
+    words: "The hi-hat plays steady eighth notes: every other step. The snare is on 2 and 4. The kick is on 1, on 3, and halfway between 3 and 4.",
+    why: "The snare on 2 and 4 is the backbeat. You'll hear it all over rock, pop and hip-hop." },
+  { title: "Beat 3: Half-time", bpm: 140,
+    hat:   "x.x.x.x.x.x.x.xx", snare: "........x.......", kick:  "x.....x...x.....",
+    words: "One snare, on beat 3. The kick is on 1, halfway between 2 and 3, and halfway between 3 and 4. The hi-hat plays eighth notes, with one extra hit at the very end.",
+    why: "One snare in the bar makes a fast tempo feel slow and heavy. Trap uses this feel." },
+];
+const TRACKS = [["hat", "Hi-hat"], ["snare", "Snare"], ["kick", "Kick"]];
+
+// ----- Drum sounds, made by the browser -----
+let audio, noise;
+function setUpSound() {
+  if (!audio) {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    noise = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  }
+  audio.resume();
+}
+function fade(source, time, loudness, length) {
+  const volume = audio.createGain();
+  volume.gain.setValueAtTime(loudness, time);
+  volume.gain.exponentialRampToValueAtTime(0.001, time + length);
+  source.connect(volume).connect(audio.destination);
+}
+function hiss(time, above, loudness, length) {
+  const source = audio.createBufferSource(), filter = audio.createBiquadFilter();
+  source.buffer = noise; filter.type = "highpass"; filter.frequency.value = above;
+  source.connect(filter); fade(filter, time, loudness, length); source.start(time); source.stop(time + length);
+}
+function thump(time, from, to, loudness, length) {
+  const tone = audio.createOscillator();
+  tone.frequency.setValueAtTime(from, time); tone.frequency.exponentialRampToValueAtTime(to, time + length * 0.4);
+  fade(tone, time, loudness, length); tone.start(time); tone.stop(time + length);
+}
+const DRUMS = {
+  hat: time => hiss(time, 8000, 0.25, 0.05),
+  snare: time => { hiss(time, 1500, 0.45, 0.16); thump(time, 220, 160, 0.3, 0.1); },
+  kick: time => thump(time, 150, 45, 0.9, 0.32),
+};
+
+// ----- Playing in a loop: notes are scheduled a little ahead, so the timing stays tight -----
+const $ = id => document.getElementById(id);
+let timer, nextStep, nextTime, playing;
+function play(which) {
+  stop(); setUpSound();
+  playing = which; nextStep = 0; nextTime = audio.currentTime + 0.08;
+  timer = setInterval(schedule, 25);
+}
+function stop() {
+  clearInterval(timer); playing = null;
+  document.querySelectorAll(".now").forEach(step => step.classList.remove("now"));
+}
+function schedule() {
+  while (nextTime < audio.currentTime + 0.12) {
+    const step = nextStep, from = playing;
+    for (const [track] of TRACKS) if ((from === "target" ? BEATS[level][track][step] === "x" : mine[track][step])) DRUMS[track](nextTime);
+    if (from === "mine") setTimeout(() => {          // the moving marker: only on your own beat, so it can't give the answer away
+      if (playing !== "mine") return;
+      document.querySelectorAll(".now").forEach(s => s.classList.remove("now"));
+      document.querySelectorAll(`[data-step="${step}"]`).forEach(s => s.classList.add("now"));
+    }, (nextTime - audio.currentTime) * 1000);
+    nextTime += 60 / $("tempo").value / 4;
+    nextStep = (nextStep + 1) % 16;
+  }
+}
+
+// ----- The grid and the checking -----
+let level = 0, mine;
+function drawGrid() {
+  $("grid").innerHTML = `<div class="count" aria-hidden="true"><span></span>${["1", "e", "&amp;", "a", "2", "e", "&amp;", "a", "3", "e", "&amp;", "a", "4", "e", "&amp;", "a"].map(c => `<span>${c}</span>`).join("")}</div>`;
+  for (const [track, name] of TRACKS) {
+    const row = document.createElement("div");
+    row.className = "track"; row.innerHTML = `<b>${name}</b>`;
+    for (let step = 0; step < 16; step++) {
+      const button = document.createElement("button");
+      button.className = "step" + (step % 4 ? "" : " beat");
+      button.dataset.step = step;
+      button.setAttribute("aria-label", `${name}, beat ${Math.floor(step / 4) + 1}${["", " e", " and", " a"][step % 4]}`);
+      button.setAttribute("aria-pressed", "false");
+      button.onclick = () => {
+        mine[track][step] = !mine[track][step];
+        button.setAttribute("aria-pressed", mine[track][step]);
+        if (mine[track][step] && !playing) { setUpSound(); DRUMS[track](audio.currentTime + 0.01); }
+      };
+      row.append(button);
+    }
+    $("grid").append(row);
+  }
+}
+function load(number) {
+  stop(); level = number;
+  mine = { hat: Array(16).fill(false), snare: Array(16).fill(false), kick: Array(16).fill(false) };
+  $("title").textContent = BEATS[level].title;
+  $("tempo").value = BEATS[level].bpm; $("bpm").textContent = BEATS[level].bpm;
+  $("feedback").hidden = true;
+  drawGrid();
+}
+function say(kind, text, done = false) {
+  $("feedback").className = "feedback " + kind; $("reason").textContent = text;
+  $("next").hidden = !done; $("feedback").hidden = false;
+  $("next").textContent = level + 1 < BEATS.length ? "Next beat" : "Start over";
+}
+$("check").onclick = () => {
+  const problems = [], good = [];
+  for (const [track, name] of TRACKS) {
+    let missing = 0, extra = 0;
+    for (let i = 0; i < 16; i++) {
+      const wanted = BEATS[level][track][i] === "x";
+      if (wanted && !mine[track][i]) missing++;
+      if (!wanted && mine[track][i]) extra++;
+    }
+    if (!missing && !extra) good.push(name);
+    else problems.push(`${name}: ${[missing && `${missing} missing`, extra && `${extra} in the wrong place`].filter(Boolean).join(", ")}.`);
+  }
+  if (!problems.length) say("right", `✓ That's it! ${BEATS[level].why}`, true);
+  else say("wrong", `${good.length ? `✓ ${good.join(" and ")}: right. ` : ""}✗ ${problems.join(" ")} Listen again, one drum at a time.`);
+};
+$("hint").onclick = () => say("", BEATS[level].words);
+$("clear").onclick = () => load(level);
+$("next").onclick = () => { load((level + 1) % BEATS.length); $("target").focus(); };
+$("target").onclick = () => play("target");
+$("mine").onclick = () => play("mine");
+$("stop").onclick = stop;
+$("tempo").oninput = () => $("bpm").textContent = $("tempo").value;
+load(0);
+</script>
+</body>
+</html>
